@@ -1,14 +1,14 @@
-﻿using Microsoft.Owin;
 using System;
 using System.Drawing;
 using System.Net;
-using System.Web;
+using Microsoft.AspNetCore.Http;
+
 
 namespace Bookstore.Web.Helpers
 {
     public static class HttpContextExtensions
     {
-        public static string GetShoppingCartCorrelationId(this HttpContextBase context)
+        public static string GetShoppingCartCorrelationId(this HttpContext context)
         {
             var CookieKey = "ShoppingCartId";
 
@@ -18,8 +18,7 @@ namespace Bookstore.Web.Helpers
                 Path = "/"
             };
 
-            HttpCookie cookie = context.Request.Cookies[CookieKey];
-            string shoppingCartClientId = cookie != null ? cookie.Value : null;
+            string shoppingCartClientId = context.Request.Cookies[CookieKey];
 
             //var shoppingCartClientId = context.Request.Cookies[CookieKey].Value;
 
@@ -28,7 +27,7 @@ namespace Bookstore.Web.Helpers
                 shoppingCartClientId = context.User.Identity.IsAuthenticated ? context.User.GetSub() : Guid.NewGuid().ToString();
             }
 
-            context.Response.Cookies.Add(new HttpCookie(CookieKey, shoppingCartClientId));
+            context.Response.Cookies.Append(CookieKey, shoppingCartClientId, cookieOptions);
 
             return shoppingCartClientId;
         }
